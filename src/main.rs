@@ -12,12 +12,16 @@ struct Cli {
 #[derive(Clone, ValueEnum)]
 enum Mutation {
     Meddal,
+    Trwynol,
+    Llaes,
 }
 
 fn main() {
     let cli = Cli::parse();
     let result = match cli.mutation {
         Mutation::Meddal => treiglad::soft(&cli.word),
+        Mutation::Trwynol => treiglad::nasal(&cli.word),
+        Mutation::Llaes => treiglad::aspirate(&cli.word),
     };
     println!("{result}");
 }

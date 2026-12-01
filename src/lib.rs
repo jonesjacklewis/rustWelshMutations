@@ -1,17 +1,35 @@
-fn apply_mutation(word: &str, unmutated_start: &str, mutated_start: &str) -> String {
+fn apply_mutation(
+    word: &str,
+    unmutated_start: &str,
+    mutated_start: &str,
+    should_capitalize: bool,
+) -> String {
     let length_unmutated_start = unmutated_start.len();
     let rest_of_word = &word[length_unmutated_start..];
-    mutated_start.to_string() + rest_of_word
+
+    let mut mutated_word = mutated_start.to_string() + rest_of_word;
+    if should_capitalize && let Some(first) = mutated_word.chars().next() {
+        mutated_word = first.to_uppercase().collect::<String>() + &mutated_word[first.len_utf8()..];
+    }
+    mutated_word
+}
+
+fn never_mutate(word: &str) -> bool {
+    const EXCEPTION_LETTERS: [&str; 4] = ["ch", "dd", "ph", "th"];
+
+    for &exception in &EXCEPTION_LETTERS {
+        if word.starts_with(exception) {
+            return true;
+        }
+    }
+    false
 }
 
 pub fn soft(word: &str) -> String {
     let lower_word: String = word.to_lowercase();
-    const EXCEPTION_LETTERS: [&str; 4] = ["ch", "dd", "ph", "th"];
 
-    for &exception in &EXCEPTION_LETTERS {
-        if lower_word.starts_with(exception) {
-            return word.to_string();
-        }
+    if never_mutate(&lower_word) {
+        return word.to_string();
     }
 
     const SOFT_MUTATION_RULES: [(&str, &str); 9] = [
@@ -28,17 +46,48 @@ pub fn soft(word: &str) -> String {
 
     for (unmutated_start, mutated_start) in &SOFT_MUTATION_RULES {
         if lower_word.starts_with(unmutated_start) {
-            let mutated_word = apply_mutation(&lower_word, unmutated_start, mutated_start);
-            if word.chars().next().is_some_and(|c| c.is_uppercase()) {
-                let mut chars = mutated_word.chars();
-                if let Some(first) = chars.next() {
-                    return first.to_uppercase().collect::<String>() + chars.as_str();
-                }
-            }
-            return mutated_word;
+            return apply_mutation(
+                &lower_word,
+                unmutated_start,
+                mutated_start,
+                word.chars().next().is_some_and(|c| c.is_uppercase()),
+            );
         }
     }
 
+    word.to_string()
+}
+
+pub fn nasal(word: &str) -> String {
+    let lower_word: String = word.to_lowercase();
+
+    if never_mutate(&lower_word) {
+        return word.to_string();
+    }
+
+    const NASAL_MUTATION_RULES: [(&str, &str); 6] = [
+        ("p", "mh"),
+        ("t", "nh"),
+        ("c", "ngh"),
+        ("b", "m"),
+        ("d", "n"),
+        ("g", "ng"),
+    ];
+    for (unmutated_start, mutated_start) in &NASAL_MUTATION_RULES {
+        if lower_word.starts_with(unmutated_start) {
+            return apply_mutation(
+                &lower_word,
+                unmutated_start,
+                mutated_start,
+                word.chars().next().is_some_and(|c| c.is_uppercase()),
+            );
+        }
+    }
+
+    word.to_string()
+}
+
+pub fn aspirate(word: &str) -> String {
     word.to_string()
 }
 
@@ -119,5 +168,36 @@ mod tests {
     #[test]
     fn preserves_uppercase_double_letters() {
         assert_eq!(soft("Llan"), "Lan");
+    }
+
+    // tests for nasal
+    #[test]
+    fn mutates_p_to_mh() {
+        assert_eq!(nasal("pen"), "mhen");
+    }
+
+    #[test]
+    fn mutates_t_to_nh() {
+        assert_eq!(nasal("tan"), "nhan");
+    }
+
+    #[test]
+    fn mutates_c_to_ngh() {
+        assert_eq!(nasal("cath"), "nghath");
+    }
+
+    #[test]
+    fn mutates_b_to_m() {
+        assert_eq!(nasal("bat"), "mat");
+    }
+
+    #[test]
+    fn mutates_d_to_n() {
+        assert_eq!(nasal("dog"), "nog");
+    }
+
+    #[test]
+    fn mutates_g_to_ng() {
+        assert_eq!(nasal("go"), "ngo");
     }
 }
