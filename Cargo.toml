@@ -7,7 +7,6 @@ authors = ["Jack Jones"]
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/jonesjacklewis/rustWelshMutations"
-homepage = "https://github.com/jonesjacklewis/rustWelshMutations"
 keywords = ["welsh", "cymraeg", "mutation", "linguistics", "cli"]
 categories = ["command-line-utilities", "text-processing"]
 
