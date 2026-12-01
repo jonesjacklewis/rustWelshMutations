@@ -94,15 +94,9 @@ pub fn aspirate(word: &str) -> String {
         return word.to_string();
     }
 
-    const NASAL_MUTATION_RULES: [(&str, &str); 6] = [
-        ("p", "mh"),
-        ("t", "nh"),
-        ("c", "ngh"),
-        ("b", "m"),
-        ("d", "n"),
-        ("g", "ng"),
-    ];
-    for (unmutated_start, mutated_start) in &NASAL_MUTATION_RULES {
+    const ASPIRATE_MUTATION_RULES: [(&str, &str); 3] = [("p", "ph"), ("t", "th"), ("c", "ch")];
+
+    for (unmutated_start, mutated_start) in &ASPIRATE_MUTATION_RULES {
         if lower_word.starts_with(unmutated_start) {
             return apply_mutation(
                 &lower_word,
@@ -195,7 +189,6 @@ mod tests {
         assert_eq!(soft("Llan"), "Lan");
     }
 
-    // tests for nasal
     #[test]
     fn mutates_p_to_mh() {
         assert_eq!(nasal("pen"), "mhen");
@@ -224,5 +217,20 @@ mod tests {
     #[test]
     fn mutates_g_to_ng() {
         assert_eq!(nasal("go"), "ngo");
+    }
+
+    #[test]
+    fn mutates_p_to_ph() {
+        assert_eq!(aspirate("pen"), "phen");
+    }
+
+    #[test]
+    fn mutates_t_to_th() {
+        assert_eq!(aspirate("tan"), "than");
+    }
+
+    #[test]
+    fn mutates_c_to_ch() {
+        assert_eq!(aspirate("cath"), "chath");
     }
 }
