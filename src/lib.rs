@@ -88,6 +88,31 @@ pub fn nasal(word: &str) -> String {
 }
 
 pub fn aspirate(word: &str) -> String {
+    let lower_word: String = word.to_lowercase();
+
+    if never_mutate(&lower_word) {
+        return word.to_string();
+    }
+
+    const NASAL_MUTATION_RULES: [(&str, &str); 6] = [
+        ("p", "mh"),
+        ("t", "nh"),
+        ("c", "ngh"),
+        ("b", "m"),
+        ("d", "n"),
+        ("g", "ng"),
+    ];
+    for (unmutated_start, mutated_start) in &NASAL_MUTATION_RULES {
+        if lower_word.starts_with(unmutated_start) {
+            return apply_mutation(
+                &lower_word,
+                unmutated_start,
+                mutated_start,
+                word.chars().next().is_some_and(|c| c.is_uppercase()),
+            );
+        }
+    }
+
     word.to_string()
 }
 
