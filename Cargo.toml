@@ -2,6 +2,14 @@
 name = "treiglad"
 version = "0.1.0"
 edition = "2024"
+description = "A command-line tool for applying Welsh initial consonant mutations (treigladau)"
+authors = ["Jack Jones"]
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/jonesjacklewis/rustWelshMutations"
+homepage = "https://github.com/jonesjacklewis/rustWelshMutations"
+keywords = ["welsh", "cymraeg", "mutation", "linguistics", "cli"]
+categories = ["command-line-utilities", "text-processing"]
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
