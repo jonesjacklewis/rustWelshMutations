@@ -1,5 +1,8 @@
 # treiglad
 
+[![crates.io](https://img.shields.io/crates/v/treiglad.svg)](https://crates.io/crates/treiglad)
+[![Licence: MIT](https://img.shields.io/crates/l/treiglad.svg)](LICENSE)
+
 A command-line tool for applying Welsh initial consonant mutations (*treigladau*), written in Rust.
 
 ```sh
@@ -21,11 +24,19 @@ In Welsh, the first letter of a word can change depending on the words around it
 
 ## Installation
 
-You'll need [Rust](https://www.rust-lang.org/tools/install) installed.
+You'll need [Rust](https://www.rust-lang.org/tools/install) installed. Then install from [crates.io](https://crates.io/crates/treiglad):
+
+```sh
+cargo install treiglad
+```
+
+To install the latest unreleased version from GitHub instead:
 
 ```sh
 cargo install --git https://github.com/jonesjacklewis/rustWelshMutations
 ```
+
+To update later, run `cargo install treiglad` again.
 
 ## Usage
 
@@ -89,3 +100,7 @@ cargo fmt      # format
 ## Licence
 
 [MIT](LICENSE)
+
+---
+
+Made by [Jack Jones](https://jackljones.com).
