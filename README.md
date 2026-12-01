@@ -6,13 +6,16 @@ A command-line tool for applying Welsh initial consonant mutations (*treigladau*
 $ treiglad meddal cath
 gath
 
-$ treiglad meddal Caerdydd
-Gaerdydd
+$ treiglad trwynol Caerdydd
+Nghaerdydd
+
+$ treiglad llaes Caerdydd
+Chaerdydd
 ```
 
 ## What are mutations?
 
-In Welsh, the first letter of a word can change depending on the words around it. *Cath* (cat) becomes *ei gath e* (his cat), and *Caerdydd* becomes *i Gaerdydd* (to Cardiff). These changes are called mutations, and knowing when and how to apply them is one of the trickier parts of learning Welsh.
+In Welsh, the first letter of a word can change depending on the words around it. *Caerdydd* (Cardiff) becomes *i Gaerdydd* (to Cardiff), *yng Nghaerdydd* (in Cardiff) and *a Chaerdydd* (and Cardiff). These changes are called mutations, and there are three of them: soft, nasal and aspirate. Knowing when and how to apply them is one of the trickier parts of learning Welsh.
 
 `treiglad` applies the change for you. You tell it which mutation and which word, and it gives you the mutated form.
 
@@ -30,37 +33,50 @@ cargo install --git https://github.com/jonesjacklewis/rustWelshMutations
 treiglad <MUTATION> <WORD>
 ```
 
-| Mutation | Welsh name | Status |
-|:---|:---|:---:|
-| Soft | `meddal` | ✅ |
-| Nasal | `trwynol` | Planned |
-| Aspirate | `llaes` | Planned |
+| Mutation | Welsh name | Example |
+|:---|:---|:---|
+| Soft | `meddal` | `treiglad meddal cath` → `gath` |
+| Nasal | `trwynol` | `treiglad trwynol tad` → `nhad` |
+| Aspirate | `llaes` | `treiglad llaes pen` → `phen` |
 
 Run `treiglad --help` for all options.
 
-## Soft mutation rules
+## Mutation rules
 
-| Original | Mutated | Example |
-|:---:|:---:|:---|
-| p | b | pen → ben |
-| t | d | tad → dad |
-| c | g | cath → gath |
-| b | f | bara → fara |
-| d | dd | dant → ddant |
-| g | *(dropped)* | gardd → ardd |
-| m | f | mam → fam |
-| ll | l | llaw → law |
-| rh | r | rhaw → raw |
+| Original | Soft (`meddal`) | Nasal (`trwynol`) | Aspirate (`llaes`) |
+|:---:|:---:|:---:|:---:|
+| p | b | mh | ph |
+| t | d | nh | th |
+| c | g | ngh | ch |
+| b | f | m | none |
+| d | dd | n | none |
+| g | *(dropped)* | ng | none |
+| m | f | none | none |
+| ll | l | none | none |
+| rh | r | none | none |
 
-Words starting with any other letter are left unchanged. That includes the Welsh digraphs `ch`, `dd`, `ph` and `th`, which look like they start with a mutable letter but don't mutate (*chwaer* stays *chwaer*).
+For example:
 
-A capital first letter is kept (*Caerdydd* → *Gaerdydd*).
+| Word | Soft | Nasal | Aspirate |
+|:---|:---|:---|:---|
+| pen (head) | ben | mhen | phen |
+| tad (father) | dad | nhad | thad |
+| cath (cat) | gath | nghath | chath |
+| bara (bread) | fara | mara | bara |
+| gardd (garden) | ardd | ngardd | gardd |
+| llaw (hand) | law | llaw | llaw |
+
+Words starting with any other letter are left unchanged. That includes the Welsh digraphs `ch`, `dd`, `ph` and `th`, which look like they start with a mutable letter but never mutate (*chwaer* stays *chwaer*).
+
+A capital first letter is kept (*Caerdydd* → *Nghaerdydd*).
 
 ## Limitations
 
 `treiglad` applies a mutation to a single word. It doesn't decide *whether* a word should mutate, which depends on grammar and the words before it.
 
 It also doesn't yet handle the known exceptions. For example, feminine singular nouns beginning with `ll` or `rh` don't mutate after the definite article *y* (*y llaw*, not *y law*).
+
+Words written entirely in capitals keep only their first capital (`CAERDYDD` → `Gaerdydd`).
 
 ## Development
 
