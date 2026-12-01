@@ -1,3 +1,32 @@
+const SOFT_MUTATION_RULES: [(&str, &str); 9] = [
+    ("ll", "l"),
+    ("rh", "r"),
+    ("p", "b"),
+    ("t", "d"),
+    ("c", "g"),
+    ("b", "f"),
+    ("d", "dd"),
+    ("g", ""),
+    ("m", "f"),
+];
+
+const NASAL_MUTATION_RULES: [(&str, &str); 6] = [
+    ("p", "mh"),
+    ("t", "nh"),
+    ("c", "ngh"),
+    ("b", "m"),
+    ("d", "n"),
+    ("g", "ng"),
+];
+
+const ASPIRATE_MUTATION_RULES: [(&str, &str); 3] = [("p", "ph"), ("t", "th"), ("c", "ch")];
+
+enum Mutation {
+    Meddal,
+    Trwynol,
+    Llaes,
+}
+
 fn apply_mutation(
     word: &str,
     unmutated_start: &str,
@@ -25,26 +54,20 @@ fn never_mutate(word: &str) -> bool {
     false
 }
 
-pub fn soft(word: &str) -> String {
+fn mutate(word: &str, mutation: Mutation) -> String {
     let lower_word: String = word.to_lowercase();
 
     if never_mutate(&lower_word) {
         return word.to_string();
     }
 
-    const SOFT_MUTATION_RULES: [(&str, &str); 9] = [
-        ("ll", "l"),
-        ("rh", "r"),
-        ("p", "b"),
-        ("t", "d"),
-        ("c", "g"),
-        ("b", "f"),
-        ("d", "dd"),
-        ("g", ""),
-        ("m", "f"),
-    ];
+    let mutation_rules: &[(&str, &str)] = match mutation {
+        Mutation::Meddal => &SOFT_MUTATION_RULES,
+        Mutation::Trwynol => &NASAL_MUTATION_RULES,
+        Mutation::Llaes => &ASPIRATE_MUTATION_RULES,
+    };
 
-    for (unmutated_start, mutated_start) in &SOFT_MUTATION_RULES {
+    for (unmutated_start, mutated_start) in mutation_rules {
         if lower_word.starts_with(unmutated_start) {
             return apply_mutation(
                 &lower_word,
@@ -56,58 +79,18 @@ pub fn soft(word: &str) -> String {
     }
 
     word.to_string()
+}
+
+pub fn soft(word: &str) -> String {
+    mutate(word, Mutation::Meddal)
 }
 
 pub fn nasal(word: &str) -> String {
-    let lower_word: String = word.to_lowercase();
-
-    if never_mutate(&lower_word) {
-        return word.to_string();
-    }
-
-    const NASAL_MUTATION_RULES: [(&str, &str); 6] = [
-        ("p", "mh"),
-        ("t", "nh"),
-        ("c", "ngh"),
-        ("b", "m"),
-        ("d", "n"),
-        ("g", "ng"),
-    ];
-    for (unmutated_start, mutated_start) in &NASAL_MUTATION_RULES {
-        if lower_word.starts_with(unmutated_start) {
-            return apply_mutation(
-                &lower_word,
-                unmutated_start,
-                mutated_start,
-                word.chars().next().is_some_and(|c| c.is_uppercase()),
-            );
-        }
-    }
-
-    word.to_string()
+    mutate(word, Mutation::Trwynol)
 }
 
 pub fn aspirate(word: &str) -> String {
-    let lower_word: String = word.to_lowercase();
-
-    if never_mutate(&lower_word) {
-        return word.to_string();
-    }
-
-    const ASPIRATE_MUTATION_RULES: [(&str, &str); 3] = [("p", "ph"), ("t", "th"), ("c", "ch")];
-
-    for (unmutated_start, mutated_start) in &ASPIRATE_MUTATION_RULES {
-        if lower_word.starts_with(unmutated_start) {
-            return apply_mutation(
-                &lower_word,
-                unmutated_start,
-                mutated_start,
-                word.chars().next().is_some_and(|c| c.is_uppercase()),
-            );
-        }
-    }
-
-    word.to_string()
+    mutate(word, Mutation::Llaes)
 }
 
 #[cfg(test)]
